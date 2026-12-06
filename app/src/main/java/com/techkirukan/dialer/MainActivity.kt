@@ -2,6 +2,9 @@
 package com.techkirukan.dialer
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.techkirukan.dialer.databinding.ActivityMainBinding
 
@@ -16,10 +19,10 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setupKeypad()
+        setupCallButton()
     }
 
     private fun setupKeypad() {
-
         val keys = mapOf(
             binding.key1 to "1",
             binding.key2 to "2",
@@ -38,7 +41,9 @@ class MainActivity : AppCompatActivity() {
         keys.forEach { (button, value) ->
             button.setOnClickListener {
                 val editText = binding.phoneNumber
-                val position = editText.selectionStart.coerceAtLeast(0)
+                val position = editText.selectionStart
+                    .coerceIn(0, editText.text.length)
+
                 editText.text?.insert(position, value)
                 editText.setSelection(position + value.length)
             }
@@ -52,6 +57,28 @@ class MainActivity : AppCompatActivity() {
             if (text.isNotEmpty() && position > 0) {
                 text.delete(position - 1, position)
             }
+        }
+    }
+
+    private fun setupCallButton() {
+        binding.callButton.setOnClickListener {
+            val number = binding.phoneNumber.text.toString().trim()
+
+            if (number.isEmpty()) {
+                Toast.makeText(
+                    this,
+                    "Please enter a phone number",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
+            }
+
+            val intent = Intent(
+                Intent.ACTION_DIAL,
+                Uri.parse("tel:${Uri.encode(number)}")
+            )
+
+            startActivity(intent)
         }
     }
 }
